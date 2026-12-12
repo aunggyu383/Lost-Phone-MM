@@ -45,7 +45,7 @@ nav span{display:block;font-size:20px}
 .item{display:flex;gap:10px;border-bottom:1px solid var(--bd);padding:8px 0}
 .item:last-child{border:0}
 .item img,.ph{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--pri2);display:flex;align-items:center;justify-content:center;flex:none}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#zoom{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column}#zoom.on{display:flex}#zoom .zb{flex:1;overflow:auto;text-align:center}#zoom img{max-width:100%;max-height:100%;margin:auto;display:block;cursor:zoom-in}#zoom.big img{max-width:none;max-height:none;width:250%;cursor:zoom-out}#zoom .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;padding-top:calc(10px + env(safe-area-inset-top,0px))}#zoom button{background:#333;color:#fff;border:0;border-radius:20px;padding:6px 16px;font-size:18px}.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.on{display:flex}
 .box{background:var(--card);border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;border:3px solid var(--bad)}
 .box h3{color:var(--bad);margin:0 0 8px}
@@ -106,9 +106,10 @@ nav span{display:block;font-size:20px}
 </section>
 
 <div class="foot"><span id="who"></span> <button class="ic" id="out">ထွက်မည်</button></div>
-<div class="modal on" id="login"><div class="box" style="border-color:var(--pri)"><h2 style="text-align:center;color:var(--pri)">📵 Lost Phone MM</h2><p class="hint" style="text-align:center">Report တင်ရန်/စစ်ရန် အကောင့်ဝင်ပါ</p><button class="btn" id="g-in">Google နဲ့ ဝင်မည်</button><label>Email</label><input id="l-mail" type="email" autocomplete="email"><label>Password (၆ လုံးအထက်)</label><input id="l-pass" type="password" autocomplete="current-password"><button class="btn" id="e-in">Email နဲ့ ဝင်မည်</button><button class="btn" id="e-new" style="background:var(--mut)">အကောင့်သစ် ဖွင့်မည်</button><p class="hint" id="l-st"></p></div></div>
+<div class="modal on" id="login"><div class="box" style="border-color:var(--pri)"><div id="vbox" style="display:none"><h2 style="text-align:center">📧 Email အတည်ပြုပါ</h2><p>Link တစ်ခုကို <b id="vmail"></b> သို့ ပို့ထားပါသည်။ Email (Spam ပါ) ဖွင့်ပြီး link ကို နှိပ်ပါ။</p><button class="btn" id="v-chk">အတည်ပြုပြီးပြီ</button><button class="btn" id="v-re" style="background:var(--mut)">Link ပြန်ပို့မည်</button><button class="btn" id="v-out" style="background:var(--mut)">ထွက်မည်</button></div><div id="lbox"><h2 style="text-align:center;color:var(--pri)">📵 Lost Phone MM</h2><p class="hint" style="text-align:center">Report တင်ရန်/စစ်ရန် အကောင့်ဝင်ပါ</p><button class="btn" id="g-in">Google နဲ့ ဝင်မည်</button><label>Email</label><input id="l-mail" type="email" autocomplete="email"><label>Password (၆ လုံးအထက်)</label><input id="l-pass" type="password" autocomplete="current-password"><button class="btn" id="e-in">Email နဲ့ ဝင်မည်</button><button class="btn" id="e-new" style="background:var(--mut)">အကောင့်သစ် ဖွင့်မည်</button></div><p class="hint" id="l-st"></p></div></div>
 <div class="foot">Developed by WK with Vibe Codeing</div>
 
+<div id="zoom"><div class="bar"><button id="z-p">‹</button><span id="z-n"></span><button id="z-nx">›</button><button id="z-x">✕</button></div><div class="zb"><img id="z-i"></div></div>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 
 <nav>
@@ -120,7 +121,7 @@ nav span{display:block;font-size:20px}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyDL3HWEJA1Ikhat6t2eVqGAfvZeDFYSttw",authDomain:"phone-lost-mm.firebaseapp.com",projectId:"phone-lost-mm",storageBucket:"phone-lost-mm.firebasestorage.app",messagingSenderId:"1018360833296",appId:"1:1018360833296:web:112b3db5f3810b9d87b195"};
 const fapp=initializeApp(firebaseConfig),auth=getAuth(fapp),fdb=getFirestore(fapp);
@@ -146,7 +147,8 @@ const clean=v=>v.replace(/\D/g,"").slice(0,15);
 function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
 function details(r){const g=el("div",null,"kv");[["ပျောက်ဆုံးသူ ဖုန်း",r.phone],["နေရပ်",r.addr],["အကြောင်းရင်း",r.reason],["ပျောက်ဆုံးသည့်နေရာ",r.place],["ရက်စွဲ",r.date],["Model",r.model],["အရောင်",r.color],["ROM",r.rom],["မှာကြားချက်",r.msg],["IMEI",r.imei]].forEach(([k,v])=>{if(v){const sp=el("span");if(v===r.phone){const n=String(v).replace(/[^\d+]/g,"");sp.append(el("div",v));[["📞 ခေါ်မည်","tel:"],["💬 SMS ပို့မည်","sms:"]].forEach(([l,p])=>{const a=el("a",l,"ic");a.href=p+n;a.target="_top";a.style.cssText="text-decoration:none;color:var(--pri);margin:2px 6px 2px 0;display:inline-block;font-size:13px";sp.append(a)})}else sp.textContent=v;g.append(el("i",k),sp)}});return g}
 function showAlert(r){const b=$("mbox");b.textContent="";
- (r.photos||[]).forEach(p=>{const i=el("img");i.src=p;b.append(i)});
+ (r.photos||[]).forEach((p,n,all)=>{const i=el("img");i.src=p;i.style.cursor="zoom-in";i.onclick=()=>openZoom(all,n);b.append(i)});
+ if((r.photos||[]).length)b.append(el("p","👆 ပုံကို နှိပ်ပြီး ချဲ့ကြည့်နိုင်သည် ("+r.photos.length+" ပုံ)","hint"));
  b.append(el("h3","⚠️ ပျောက်ဆုံး/ခိုးခံထားရသော ဖုန်းဖြစ်ပါတယ်"),el("p","ဤဖုန်းကို မဝယ်ပါနှင့်။ ပိုင်ရှင်ထံ (သို့) ရဲစခန်းသို့ အကြောင်းကြားပါ။","hint"),details(r));
  const c=el("button","ပိတ်မည်","btn");c.onclick=()=>$("modal").classList.remove("on");b.append(c);
  $("modal").classList.add("on")}
@@ -191,14 +193,26 @@ function renderList(docs){docs=docs.filter(d=>d.data().status!=="recovered");con
   bar.append(eb,db2);t.append(bar)}
  it.append(t);it.onclick=()=>showAlert(r);L.append(it)})}
 $("r-cancel").onclick=()=>{resetForm();$("r-st").textContent=""};
+let zl=[],zi=0;
+function showZ(){$("z-i").src=zl[zi];$("z-n").textContent=(zi+1)+" / "+zl.length;$("zoom").classList.remove("big")}
+window.openZoom=(l,n)=>{zl=l;zi=n;showZ();$("zoom").classList.add("on")};
+$("z-p").onclick=()=>{zi=(zi+zl.length-1)%zl.length;showZ()};
+$("z-nx").onclick=()=>{zi=(zi+1)%zl.length;showZ()};
+$("z-x").onclick=()=>$("zoom").classList.remove("on");
+$("z-i").onclick=()=>$("zoom").classList.toggle("big");
 let unsub=null;
 const ls=t=>$("l-st").textContent=t;
 const em=e=>({"auth/invalid-credential":"Email/Password မှားနေသည်","auth/email-already-in-use":"ဤ Email ဖြင့် အကောင့်ရှိပြီးသား","auth/weak-password":"Password ၆ လုံးအထက် ထားပါ","auth/invalid-email":"Email မှားနေသည်","auth/popup-closed-by-user":"ပယ်ဖျက်လိုက်သည်"}[e.code]||("မအောင်မြင်ပါ: "+e.code));
 $("g-in").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>ls(em(e)));
 $("e-in").onclick=()=>signInWithEmailAndPassword(auth,$("l-mail").value.trim(),$("l-pass").value).catch(e=>ls(em(e)));
-$("e-new").onclick=()=>createUserWithEmailAndPassword(auth,$("l-mail").value.trim(),$("l-pass").value).catch(e=>ls(em(e)));
+$("e-new").onclick=()=>createUserWithEmailAndPassword(auth,$("l-mail").value.trim(),$("l-pass").value).then(c=>sendEmailVerification(c.user)).catch(e=>ls(em(e)));
+$("v-chk").onclick=async()=>{await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);location.reload()}else ls("Email ကို မအတည်ပြုရသေးပါ။ Email ထဲက link ကို နှိပ်ပါ။")};
+$("v-re").onclick=()=>sendEmailVerification(auth.currentUser).then(()=>ls("Link ပြန်ပို့ပြီးပါပြီ။ Spam folder လည်းကြည့်ပါ။")).catch(e=>ls("ခဏနေမှ ထပ်ကြိုးစားပါ။"));
+$("v-out").onclick=()=>signOut(auth);
 $("out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}
+ if(u&&!u.emailVerified){uid="";db=null;$("login").classList.add("on");$("lbox").style.display="none";$("vbox").style.display="block";$("vmail").textContent=u.email;return}
+ $("lbox").style.display="block";$("vbox").style.display="none";
  if(u){uid=u.uid;db=mk();$("login").classList.remove("on");$("who").textContent=u.email||"";
   unsub=db.collection("reports").orderBy("at","desc").limit(30).onSnapshot(x=>renderList(x.docs),()=>{$("list").textContent="ဖတ်၍ မရပါ။"})}
  else{uid="";db=null;$("login").classList.add("on")}});
