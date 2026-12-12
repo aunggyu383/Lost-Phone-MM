@@ -102,6 +102,8 @@ nav span{display:block;font-size:20px}
  <div id="c-out"></div></div>
 </section>
 
+<section class="view" id="v-admin"><div class="card"><h2>👑 Admin စီမံခန့်ခွဲရန်</h2><input id="a-q" placeholder="IMEI / ဖုန်း / Model ရှာရန်"><div id="a-list" class="hint" style="margin-top:8px">ဖွင့်နေသည်...</div></div></section>
+
 <section class="view" id="v-list">
  <div class="card"><h2>📋 လတ်တလော Report များ</h2><div id="list" class="hint">ဖွင့်နေသည်...</div></div>
 </section>
@@ -118,6 +120,7 @@ nav span{display:block;font-size:20px}
 <button data-v="report"><span>📝</span>Report</button>
 <button data-v="check"><span>🔎</span>IMEI စစ်</button>
 <button data-v="list"><span>📋</span>စာရင်း</button>
+<button data-v="admin" id="nav-admin" style="display:none"><span>👑</span>Admin</button>
 </nav>
 
 <script type="module">
@@ -202,6 +205,23 @@ $("z-p").onclick=()=>{zi=(zi+zl.length-1)%zl.length;showZ()};
 $("z-nx").onclick=()=>{zi=(zi+1)%zl.length;showZ()};
 $("z-x").onclick=()=>$("zoom").classList.remove("on");
 $("z-i").onclick=()=>$("zoom").classList.toggle("big");
+let aUnsub=null,aAll=[];
+const abtn=(txt,fn)=>{const b=el("button",txt,"ic");b.style.margin="2px 4px 2px 0";b.style.fontSize="13px";b.onclick=ev=>{ev.stopPropagation();fn(b)};return b};
+function renderAdmin(){const L=$("a-list"),q=$("a-q").value.trim().toLowerCase();L.textContent="";
+ const rows=aAll.filter(d=>{const r=d.data();return !q||[r.imei,r.phone,r.model,r.addr].join(" ").toLowerCase().includes(q)});
+ if(!rows.length){L.textContent="Report မရှိပါ။";return}
+ rows.forEach(d=>{const r=d.data(),it=el("div",null,"item");
+  if((r.photos||[])[0]){const i=el("img");i.src=r.photos[0];it.append(i)}else it.append(el("div","📱","ph"));
+  const t=el("div");t.style.minWidth="0";
+  t.append(el("b",(r.model||"")+" · "+r.imei),el("div",(r.status==="recovered"?"✅ ပြန်ရပြီး":"⚠️ တင်ထား")+" · "+(r.phone||"")+" · "+(r.reason||""),"hint"),el("div","owner uid: "+(r.owner||"-"),"hint"));
+  const bar=el("div");
+  bar.append(abtn("👁 အသေးစိတ်",()=>showAlert(r)),
+   abtn("🧾 အထောက်အထား",async b=>{try{const x=await db.doc("proofs/"+r.imei).get();const pr=x.exists?(x.data().proofs||[]):[];if(pr.length)openZoom(pr,0);else b.textContent="မရှိပါ"}catch(e){b.textContent="ဖတ်၍မရပါ"}}),
+   abtn(r.status==="recovered"?"↩️ ပြန်ဖွင့်":"✅ ပြန်ရပြီးဟု သတ်မှတ်",async b=>{b.disabled=true;try{await db.doc("reports/"+r.imei).set(Object.assign({},r,{status:r.status==="recovered"?"active":"recovered"}))}catch(e){b.disabled=false;b.textContent="မအောင်မြင်ပါ"}}));
+  let sure=false;bar.append(abtn("🗑 ဖျက်မည်",async b=>{if(!sure){sure=true;b.textContent="သေချာလား? ထပ်နှိပ်ပါ";return}b.disabled=true;try{await db.doc("reports/"+r.imei).delete();try{await db.doc("proofs/"+r.imei).delete()}catch(e){}}catch(e){b.disabled=false;b.textContent="မအောင်မြင်ပါ"}}));
+  t.append(bar);it.append(t);L.append(it)})}
+$("a-q").oninput=renderAdmin;
+async function checkAdmin(){try{const x=await db.doc("admins/"+uid).get();if(!x.exists)return;$("nav-admin").style.display="";if(aUnsub)aUnsub();aUnsub=db.collection("reports").orderBy("at","desc").limit(200).onSnapshot(y=>{aAll=y.docs;renderAdmin()},()=>{$("a-list").textContent="ဖတ်၍ မရပါ။"})}catch(e){}}
 let unsub=null;
 const ls=t=>$("l-st").textContent=t;
 const em=e=>({"auth/invalid-credential":"Email/Password မှားနေသည်","auth/email-already-in-use":"ဤ Email ဖြင့် အကောင့်ရှိပြီးသား","auth/weak-password":"Password ၆ လုံးအထက် ထားပါ","auth/invalid-email":"Email မှားနေသည်","auth/popup-closed-by-user":"ပယ်ဖျက်လိုက်သည်"}[e.code]||("မအောင်မြင်ပါ: "+e.code));
@@ -215,9 +235,9 @@ $("out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}
  if(u&&!u.emailVerified){uid="";db=null;$("login").classList.add("on");$("lbox").style.display="none";$("vbox").style.display="block";$("vmail").textContent=u.email;return}
  $("lbox").style.display="block";$("vbox").style.display="none";
- if(u){uid=u.uid;db=mk();$("login").classList.remove("on");$("who").textContent=u.email||"";
+ if(u){uid=u.uid;db=mk();checkAdmin();$("login").classList.remove("on");$("who").textContent=u.email||"";
   unsub=db.collection("reports").orderBy("at","desc").limit(30).onSnapshot(x=>renderList(x.docs),()=>{$("list").textContent="ဖတ်၍ မရပါ။"})}
- else{uid="";db=null;$("login").classList.add("on")}});
+ else{uid="";db=null;if(aUnsub){aUnsub();aUnsub=null}$("nav-admin").style.display="none";$("login").classList.add("on")}});
 </script>
 </body>
 </html>
