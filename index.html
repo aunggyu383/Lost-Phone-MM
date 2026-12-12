@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>Lost Phone MM</title>
+<meta name="claude:search" content="Lost Phone MM is a Burmese-language app for reporting lost or stolen phones by IMEI and checking whether an IMEI has been reported. It has a usage guide, a report form with phone details, an IMEI check page with an alert, and light and dark themes with a light blue look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf4ff;--card:#fff;--tx:#14263a;--mut:#5b7088;--pri:#2f80ed;--pri2:#e3efff;--bd:#d3e3f6;--bad:#d93025;--badbg:#fdecea;--ok:#188038;--okbg:#e6f4ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a29;--card:#16273b;--tx:#e8f1fb;--mut:#9bb0c7;--pri:#5aa2ff;--pri2:#1d3552;--bd:#27405d;--bad:#ff8a80;--badbg:#3b1d1d;--ok:#81c995;--okbg:#17321f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a29;--card:#16273b;--tx:#e8f1fb;--mut:#9bb0c7;--pri:#5aa2ff;--pri2:#1d3552;--bd:#27405d;--bad:#ff8a80;--badbg:#3b1d1d;--ok:#81c995;--okbg:#17321f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Myanmar","Myanmar Text",Padauk,system-ui,sans-serif;line-height:1.8;max-width:640px;margin-inline:auto;padding-bottom:84px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+header b{font-size:18px;color:var(--pri)}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:2px 12px;cursor:pointer}
+.hero{text-align:center;padding:20px 20px 8px}
+.logo{font-size:52px;line-height:1}
+h1{margin:6px 0;font-size:28px;color:var(--pri)}
+.tag{color:var(--mut);margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 16px}
+h2{font-size:17px;margin:0 0 8px}
+ol,ul{margin:0;padding-left:22px}
+label{display:block;font-weight:600;margin:10px 0 2px;font-size:14px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;margin-top:14px;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:10px;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5}
+.hint{font-size:13px;color:var(--mut)}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:auto;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;padding:8px 2px;font-size:12px;color:var(--mut);cursor:pointer}
+nav button.on{color:var(--pri);font-weight:700}
+nav span{display:block;font-size:20px}
+.foot{text-align:center;color:var(--mut);font-size:13px;padding:16px}
+.view{display:none}.view.on{display:block}
+.alert{border-radius:12px;padding:12px;margin-top:12px}
+.alert.bad{background:var(--badbg);color:var(--tx);border:2px solid var(--bad)}
+.alert.ok{background:var(--okbg);border:2px solid var(--ok)}
+.alert h3{margin:0 0 6px;color:var(--bad)}.alert.ok h3{color:var(--ok)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:2px 8px;font-size:14px}.kv i{font-style:normal;color:var(--mut)}
+.item{display:flex;gap:10px;border-bottom:1px solid var(--bd);padding:8px 0}
+.item:last-child{border:0}
+.item img,.ph{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--pri2);display:flex;align-items:center;justify-content:center;flex:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto;border:3px solid var(--bad)}
+.box h3{color:var(--bad);margin:0 0 8px}
+.box img{width:100%;max-height:200px;object-fit:contain;border-radius:10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><b>📵 Lost Phone MM</b><button class="ic" id="theme" aria-label="theme">🌙</button></header>
+
+<section class="view on" id="v-home">
+ <div class="hero"><div class="logo">📱🔍</div><h1>Lost Phone MM</h1>
+ <p class="tag">ဖုန်းသူခိုးများ၊ ခိုးထားသော ဖုန်းများ အရောင်းအဝယ် မဖြစ်အောင် ဖန်တီးထားပါတယ်</p></div>
+ <div class="card"><h2>📖 အသုံးပြုနည်း</h2>
+ <ol>
+ <li>ဖုန်းဖွင့်ပြီး <b>*#06#</b> ကို နှိပ်ပါက IMEI ၁၅ လုံး ပေါ်ပါမည်။ ဖုန်းဘူး (သို့) ဘောက်ချာတွင်လည်း ကြည့်နိုင်ပါသည်။</li>
+ <li>"ပျောက်ဆုံးကြောင်း တင်ရန်" စာမျက်နှာတွင် IMEI နှင့် ဖုန်းအချက်အလက်များ ဖြည့်၍ Report တင်ပါ။</li>
+ <li>ဖုန်းအသစ်/တစ်ပတ်လက် ဝယ်မည်ဆိုပါက "IMEI စစ်ရန်" တွင် အရင်စစ်ပါ။</li>
+ <li>ခိုးဖုန်းဟု သတိပေးပါက မဝယ်ပါနှင့်။ ပိုင်ရှင်ထံ (သို့) ရဲစခန်းသို့ အကြောင်းကြားပါ။</li>
+ </ol></div>
+ <div class="card"><h2>💡 အကြံပြုချက်များ</h2>
+ <ul><li>ဖုန်း IMEI နှင့် ဖုန်းပုံကို ကြိုတင်မှတ်ထားပါ။</li>
+ <li>Find My Device / Find My iPhone ကို ဖွင့်ထားပါ။</li>
+ <li>ပျောက်ပါက နီးစပ်ရာ ရဲစခန်းတွင်လည်း တိုင်တန်းပါ။</li>
+ <li>ဖုန်းဝယ်မည့်အခါ ဘောက်ချာ၊ ရောင်းသူ၏ မှတ်ပုံတင် ယူထားပါ။</li></ul>
+ <p class="hint">မှတ်ချက်။ ။ ဤ App သည် ပူးပေါင်းပါဝင်သူများ တင်ထားသော အချက်အလက်ကိုသာ စစ်ဆေးပေးနိုင်ပါသည်။ တရားဝင်ဖြေရှင်းချက်အတွက် ရဲနှင့် MPT/Ooredoo/ATOM/U9 ကို ဆက်သွယ်ပါ။</p></div>
+</section>
+
+<section class="view" id="v-report">
+ <div class="card"><h2>📝 ပျောက်ဆုံးကြောင်း Report တင်ရန်</h2>
+ <label>IMEI (၁၅ လုံး) *</label><input id="r-imei" inputmode="numeric" maxlength="15" placeholder="123456789012345">
+ <label>ဖုန်းပုံ (၁ မှ ၆ ပုံအထိ)</label><input id="r-photo" type="file" accept="image/*" multiple><div class="hint" id="r-pc"></div>
+ <div class="row"><div><label>ဖုန်း Model *</label><input id="r-model" placeholder="Samsung A54"></div>
+ <div><label>အရောင်</label><input id="r-color" placeholder="အနက်ရောင်"></div></div>
+ <div class="row"><div><label>Storage (ROM)</label><select id="r-rom"><option>32GB</option><option>64GB</option><option selected>128GB</option><option>256GB</option><option>512GB</option><option>1TB</option></select></div>
+ <div><label>ပျောက်ဆုံးသည့်ရက်</label><input id="r-date" type="date"></div></div>
+ <label>ပျောက်ဆုံးသူ ဖုန်းနံပါတ် *</label><input id="r-phone" inputmode="tel" placeholder="09xxxxxxxxx">
+ <label>နေရပ်လိပ်စာ</label><input id="r-addr" placeholder="မြို့နယ်၊ တိုင်း/ပြည်နယ်">
+ <label>ပျောက်ဆုံး/ခိုးခံရသည့် အကြောင်းရင်း *</label>
+ <select id="r-reason"><option>ပျောက်ဆုံးသွားသည်</option><option>ခိုးခံရသည်</option><option>လုယက်ခံရသည်</option><option>အခြား</option></select>
+ <label>ပျောက်ဆုံးခဲ့သည့် နေရာ</label><input id="r-place" placeholder="ဥပမာ - ဘတ်စ်ကား၊ ဈေး">
+ <label>မှာကြားချက်</label><textarea id="r-msg" rows="3" placeholder="တွေ့ရှိသူများ၊ ဝယ်ယူသူများသို့ မှာကြားချက်"></textarea>
+ <label>ပိုင်ဆိုင်ကြောင်း အထောက်အထား (၁ မှ ၂ ပုံ)</label><input id="r-proof" type="file" accept="image/*" multiple><div class="hint">ဥပမာ - ဝယ်ယူခဲ့သော ဘောက်ချာ၊ ဖုန်းဘူးပေါ်ရှိ IMEI ပုံ။ ဤပုံများကို အများမြင်ရအောင် မပြပါ။</div><div class="hint" id="r-qc"></div>
+ <button class="btn" id="r-send">Report တင်မည်</button>
+ <button class="btn" id="r-cancel" style="display:none;background:var(--mut)">ပြင်ဆင်ခြင်း ပယ်ဖျက်မည်</button>
+ <p class="hint" id="r-st"></p></div>
+</section>
+
+<section class="view" id="v-check">
+ <div class="card"><h2>🔎 IMEI စစ်ရန်</h2>
+ <p class="hint">ခိုးဖုန်းဖြစ်ကြောင်း တိုင်ထားလား IMEI စစ်ရန်</p>
+ <input id="c-imei" inputmode="numeric" maxlength="15" placeholder="IMEI ၁၅ လုံး ထည့်ပါ">
+ <button class="btn" id="c-go">စစ်ဆေးမည်</button>
+ <div id="c-out"></div></div>
+</section>
+
+<section class="view" id="v-list">
+ <div class="card"><h2>📋 လတ်တလော Report များ</h2><div id="list" class="hint">ဖွင့်နေသည်...</div></div>
+</section>
+
+<div class="foot"><span id="who"></span> <button class="ic" id="out">ထွက်မည်</button></div>
+<div class="modal on" id="login"><div class="box" style="border-color:var(--pri)"><h2 style="text-align:center;color:var(--pri)">📵 Lost Phone MM</h2><p class="hint" style="text-align:center">Report တင်ရန်/စစ်ရန် အကောင့်ဝင်ပါ</p><button class="btn" id="g-in">Google နဲ့ ဝင်မည်</button><label>Email</label><input id="l-mail" type="email" autocomplete="email"><label>Password (၆ လုံးအထက်)</label><input id="l-pass" type="password" autocomplete="current-password"><button class="btn" id="e-in">Email နဲ့ ဝင်မည်</button><button class="btn" id="e-new" style="background:var(--mut)">အကောင့်သစ် ဖွင့်မည်</button><p class="hint" id="l-st"></p></div></div>
+<div class="foot">Developed by WK with Vibe Codeing</div>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<nav>
+<button class="on" data-v="home"><span>🏠</span>ပင်မ</button>
+<button data-v="report"><span>📝</span>Report</button>
+<button data-v="check"><span>🔎</span>IMEI စစ်</button>
+<button data-v="list"><span>📋</span>စာရင်း</button>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDL3HWEJA1Ikhat6t2eVqGAfvZeDFYSttw",authDomain:"phone-lost-mm.firebaseapp.com",projectId:"phone-lost-mm",storageBucket:"phone-lost-mm.firebasestorage.app",messagingSenderId:"1018360833296",appId:"1:1018360833296:web:112b3db5f3810b9d87b195"};
+const fapp=initializeApp(firebaseConfig),auth=getAuth(fapp),fdb=getFirestore(fapp);
+const mk=()=>({doc:p=>{const r=doc(fdb,p);return{get:async()=>{const x=await getDoc(r);return{exists:x.exists(),data:()=>x.data()}},set:d=>setDoc(r,d),delete:()=>deleteDoc(r)}},collection:p=>({orderBy:(f,d)=>({limit:n=>({onSnapshot:(ok,err)=>onSnapshot(query(collection(fdb,p),orderBy(f,d),limit(n)),x=>ok({docs:x.docs}),err)})})})});
+const $=id=>document.getElementById(id);
+let db=null,photos=[],proofs=[],uid="",editing=null;
+function resetForm(){["r-imei","r-model","r-color","r-phone","r-addr","r-place","r-msg","r-photo","r-proof","r-date"].forEach(i=>$(i).value="");photos=[];proofs=[];$("r-pc").textContent="";$("r-qc").textContent="";editing=null;$("r-imei").disabled=false;$("r-send").textContent="Report တင်မည်";$("r-cancel").style.display="none"}
+function startEdit(r){resetForm();editing=r;$("r-imei").value=r.imei;$("r-imei").disabled=true;$("r-model").value=r.model||"";$("r-color").value=r.color||"";$("r-rom").value=r.rom||"128GB";$("r-date").value=r.date||"";$("r-phone").value=r.phone||"";$("r-addr").value=r.addr||"";$("r-reason").value=r.reason||"";$("r-place").value=r.place||"";$("r-msg").value=r.msg||"";photos=r.photos||[];proofs=r.proofs||[];$("r-pc").textContent=photos.length+" ပုံ ရှိပြီးသား (အသစ်ရွေးပါက အစားထိုးမည်)";$("r-qc").textContent="ရှိပြီးသား (အသစ်ရွေးမှ အစားထိုးမည်)";$("r-send").textContent="ပြင်ဆင်ချက် သိမ်းမည်";$("r-cancel").style.display="block";$("r-st").textContent="✏️ ပြင်ဆင်နေသည် (IMEI ပြင်၍ မရပါ။ မှားပါက ဖျက်ပြီး ပြန်တင်ပါ)";document.querySelector('nav button[data-v="report"]').click()}
+// theme
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$("theme").textContent=t==="dark"?"☀️":"🌙";try{localStorage.setItem("lpm-theme",t)}catch(e){}}
+let t0=null;try{t0=localStorage.getItem("lpm-theme")}catch(e){}
+setTheme(t0||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$("theme").onclick=()=>setTheme(root.dataset.theme==="dark"?"light":"dark");
+// nav
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+ scrollTo(0,0);});
+const imeiOk=s=>{if(!/^\d{15}$/.test(s))return false;let n=0;for(let i=0;i<15;i++){let d=+s[i];if(i%2){d*=2;if(d>9)d-=9}n+=d}return n%10===0};
+const clean=v=>v.replace(/\D/g,"").slice(0,15);
+["r-imei","c-imei"].forEach(i=>$(i).oninput=e=>e.target.value=clean(e.target.value));
+function el(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function details(r){const g=el("div",null,"kv");[["ပျောက်ဆုံးသူ ဖုန်း",r.phone],["နေရပ်",r.addr],["အကြောင်းရင်း",r.reason],["ပျောက်ဆုံးသည့်နေရာ",r.place],["ရက်စွဲ",r.date],["Model",r.model],["အရောင်",r.color],["ROM",r.rom],["မှာကြားချက်",r.msg],["IMEI",r.imei]].forEach(([k,v])=>{if(v){const sp=el("span");if(v===r.phone){const n=String(v).replace(/[^\d+]/g,"");sp.append(el("div",v));[["📞 ခေါ်မည်","tel:"],["💬 SMS ပို့မည်","sms:"]].forEach(([l,p])=>{const a=el("a",l,"ic");a.href=p+n;a.target="_top";a.style.cssText="text-decoration:none;color:var(--pri);margin:2px 6px 2px 0;display:inline-block;font-size:13px";sp.append(a)})}else sp.textContent=v;g.append(el("i",k),sp)}});return g}
+function showAlert(r){const b=$("mbox");b.textContent="";
+ (r.photos||[]).forEach(p=>{const i=el("img");i.src=p;b.append(i)});
+ b.append(el("h3","⚠️ ပျောက်ဆုံး/ခိုးခံထားရသော ဖုန်းဖြစ်ပါတယ်"),el("p","ဤဖုန်းကို မဝယ်ပါနှင့်။ ပိုင်ရှင်ထံ (သို့) ရဲစခန်းသို့ အကြောင်းကြားပါ။","hint"),details(r));
+ const c=el("button","ပိတ်မည်","btn");c.onclick=()=>$("modal").classList.remove("on");b.append(c);
+ $("modal").classList.add("on")}
+// photo resize
+const shrink=(f,m,q)=>new Promise(res=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q))};img.onerror=()=>res("");img.src=u});
+async function pick(inp,max,m,q,cnt,set){const fs=[...inp.files];let msg="";if(fs.length>max){msg="⚠️ အများဆုံး "+max+" ပုံသာ ယူပါမည်။ ";}
+ const out=[];for(const f of fs.slice(0,max)){const d=await shrink(f,m,q);if(d)out.push(d)}set(out);$(cnt).textContent=msg+out.length+" ပုံ ရွေးထားသည်"}
+$("r-photo").onchange=e=>pick(e.target,6,280,.5,"r-pc",a=>photos=a);
+$("r-proof").onchange=e=>pick(e.target,2,640,.55,"r-qc",a=>proofs=a);
+const noDb=()=>"အွန်လိုင်းဒေတာဘေ့စ် မရနိုင်ပါ။ Claude တွင် ဝင်ထားပြီး ထပ်ကြိုးစားပါ။";
+// report
+$("r-send").onclick=async()=>{const st=$("r-st"),imei=$("r-imei").value;
+ const r={imei,model:$("r-model").value.trim(),color:$("r-color").value.trim(),rom:$("r-rom").value,date:$("r-date").value,phone:$("r-phone").value.trim(),addr:$("r-addr").value.trim(),reason:$("r-reason").value,place:$("r-place").value.trim(),msg:$("r-msg").value.trim(),photos:photos,proofs:proofs,owner:uid,status:"active",at:Date.now()};
+ if(!imeiOk(imei)){st.textContent="❌ IMEI ၁၅ လုံး မှန်ကန်စွာ ထည့်ပါ။";return}
+ if(!r.model||!r.phone){st.textContent="❌ Model နှင့် ဖုန်းနံပါတ် ဖြည့်ပါ။";return}
+ if(!photos.length){st.textContent="❌ ဖုန်းပုံ အနည်းဆုံး ၁ ပုံ ထည့်ပါ။";return}
+ if(!db){st.textContent=noDb();return}
+ $("r-send").disabled=true;st.textContent="တင်နေသည်...";
+ try{const pr=r.proofs;delete r.proofs;const ref=db.doc("reports/"+imei),s=await ref.get();
+  if(editing){await ref.set(Object.assign({},r,{owner:editing.owner||uid,at:editing.at}));if(pr.length)await db.doc("proofs/"+imei).set({owner:uid,proofs:pr});resetForm();st.textContent="✅ ပြင်ဆင်ပြီးပါပြီ။"}
+  else if(s.exists&&s.data().status!=="recovered"){st.textContent="ℹ️ ဤ IMEI ကို Report တင်ပြီးသားဖြစ်သည်။"}
+  else{await ref.set(r);if(pr.length)await db.doc("proofs/"+imei).set({owner:uid,proofs:pr});st.textContent="✅ Report တင်ပြီးပါပြီ။";["r-imei","r-model","r-color","r-phone","r-addr","r-place","r-msg","r-photo","r-proof"].forEach(i=>$(i).value="");photos=[];proofs=[];$("r-pc").textContent="";$("r-qc").textContent=""}
+ }catch(e){st.textContent="❌ မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။"}
+ $("r-send").disabled=false};
+// check
+$("c-go").onclick=async()=>{const o=$("c-out"),v=$("c-imei").value;o.textContent="";
+ if(!/^\d{15}$/.test(v)){o.append(el("p","❌ IMEI ၁၅ လုံး ထည့်ပါ။","hint"));return}
+ if(!db){o.append(el("p",noDb(),"hint"));return}
+ try{const s=await db.doc("reports/"+v).get();
+  if(s.exists&&s.data().status!=="recovered"){showAlert(s.data());const a=el("div",null,"alert bad");a.append(el("h3","⚠️ Report တင်ထားသော IMEI ဖြစ်ပါသည်"));o.append(a)}
+  else{const a=el("div",null,"alert ok");a.append(el("h3","✅ Report မတွေ့ပါ"),el("p","ဤ App တွင် ပျောက်ဆုံးကြောင်း မတင်ထားသေးပါ။ သို့သော် လုံးဝ လုံခြုံသည်ဟု မဆိုလိုပါ။","hint"));o.append(a)}
+ }catch(e){o.append(el("p","❌ စစ်ဆေး၍ မရပါ။ ထပ်ကြိုးစားပါ။","hint"))}};
+// list
+function renderList(docs){docs=docs.filter(d=>d.data().status!=="recovered");const L=$("list");L.textContent="";if(!docs.length){L.textContent="Report မရှိသေးပါ။";return}
+ docs.forEach(d=>{const r=d.data(),it=el("div",null,"item");
+  if((r.photos||[])[0]){const i=el("img");i.src=r.photos[0];it.append(i)}else it.append(el("div","📱","ph"));
+  const t=el("div");t.append(el("b",r.model+" · "+(r.color||"")),el("div",r.reason+" · IMEI ***"+r.imei.slice(-4),"hint"));
+  if(uid&&(!r.owner||r.owner===uid)){const rb=el("button","✅ ဖုန်းပြန်ရရှိပြီး","ic");let sure=false;rb.onclick=async ev=>{ev.stopPropagation();if(!sure){sure=true;rb.textContent="သေချာပါသလား? ထပ်နှိပ်ပါ";return}rb.disabled=true;try{await db.doc("reports/"+r.imei).set(Object.assign({},r,{status:"recovered",recoveredAt:Date.now()}))}catch(e){rb.disabled=false;rb.textContent="မအောင်မြင်ပါ၊ ထပ်နှိပ်ပါ"}};t.append(rb)}
+ if(uid&&(!r.owner||r.owner===uid)){const bar=el("div",null,"");bar.style.cssText="display:flex;gap:6px;margin-top:4px";
+  const eb=el("button","✏️ ပြင်မည်","ic");eb.onclick=ev=>{ev.stopPropagation();startEdit(r)};
+  const db2=el("button","🗑 ဖျက်မည်","ic");let sure2=false;db2.onclick=async ev=>{ev.stopPropagation();if(!sure2){sure2=true;db2.textContent="သေချာပါသလား? ထပ်နှိပ်ပါ";return}db2.disabled=true;try{await db.doc("reports/"+r.imei).delete();try{await db.doc("proofs/"+r.imei).delete()}catch(e){}}catch(e){db2.disabled=false;db2.textContent="မအောင်မြင်ပါ၊ ထပ်နှိပ်ပါ"}};
+  bar.append(eb,db2);t.append(bar)}
+ it.append(t);it.onclick=()=>showAlert(r);L.append(it)})}
+$("r-cancel").onclick=()=>{resetForm();$("r-st").textContent=""};
+let unsub=null;
+const ls=t=>$("l-st").textContent=t;
+const em=e=>({"auth/invalid-credential":"Email/Password မှားနေသည်","auth/email-already-in-use":"ဤ Email ဖြင့် အကောင့်ရှိပြီးသား","auth/weak-password":"Password ၆ လုံးအထက် ထားပါ","auth/invalid-email":"Email မှားနေသည်","auth/popup-closed-by-user":"ပယ်ဖျက်လိုက်သည်"}[e.code]||("မအောင်မြင်ပါ: "+e.code));
+$("g-in").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>ls(em(e)));
+$("e-in").onclick=()=>signInWithEmailAndPassword(auth,$("l-mail").value.trim(),$("l-pass").value).catch(e=>ls(em(e)));
+$("e-new").onclick=()=>createUserWithEmailAndPassword(auth,$("l-mail").value.trim(),$("l-pass").value).catch(e=>ls(em(e)));
+$("out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}
+ if(u){uid=u.uid;db=mk();$("login").classList.remove("on");$("who").textContent=u.email||"";
+  unsub=db.collection("reports").orderBy("at","desc").limit(30).onSnapshot(x=>renderList(x.docs),()=>{$("list").textContent="ဖတ်၍ မရပါ။"})}
+ else{uid="";db=null;$("login").classList.add("on")}});
+</script>
+</body>
+</html>
